@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kiriko // Synthwave Control</title>
+  <style>
+    :root{
+      --bg:#070812;
+      --panel:#0d1030;
+      --panel2:#0a0c22;
+      --line:#2b2f73;
+      --text:#e9ecff;
+      --muted:#a6ace6;
+      --accent:#a97cff;
+      --accent2:#4de6ff;
+      --good:#7dffb2;
+      --warn:#ffd37d;
+      --bad:#ff6b8f;
+      --shadow: 0 10px 30px rgba(0,0,0,.45);
+      --r:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 30% -10%, rgba(169,124,255,.25), transparent 60%),
+                  radial-gradient(900px 700px at 90% 10%, rgba(77,230,255,.18), transparent 55%),
+                  linear-gradient(180deg, #050611, #070812 60%, #050611);
+      color:var(--text);
+      min-height:100vh;
+    }
+    .app{
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 14px 12px 28px;
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 10px 10px 6px;
+    }
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .brand .title{
+      font-weight:800;
+      letter-spacing:.5px;
+      font-size: 16px;
+      text-transform:uppercase;
+    }
+    .brand .sub{
+      font-size: 12px;
+      color:var(--muted);
+      letter-spacing:.25px;
+    }
+    .chip{
+      font-size:12px;
+      padding:7px 10px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      color:var(--muted);
+      background: rgba(13,16,48,.55);
+      box-shadow: var(--shadow);
+      user-select:none;
+      white-space:nowrap;
+    }
+    .screen{
+      display:none;
+      animation: fade .18s ease-out;
+      margin-top:10px;
+    }
+    .screen.active{display:block}
+    @keyframes fade {from{opacity:.2; transform: translateY(6px)} to{opacity:1; transform: translateY(0)}}
+
+    .card{
+      background: linear-gradient(180deg, rgba(13,16,48,.92), rgba(10,12,34,.92));
+      border:1px solid var(--line);
+      border-radius: var(--r);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .h1{
+      font-size: 22px;
+      font-weight:900;
+      letter-spacing:.35px;
+      margin: 2px 0 8px;
+      text-transform:uppercase;
+    }
+    .h2{
+      font-size: 14px;
+      font-weight:800;
+      letter-spacing:.35px;
+      margin: 14px 0 8px;
+      text-transform:uppercase;
+      color: var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .h2 small{
+      font-weight:700;
+      color: var(--muted);
+      text-transform:none;
+      letter-spacing:0;
+      font-size:12px;
+    }
+    .divider{
+      height:1px;
+      background: linear-gradient(90deg, transparent, rgba(77,230,255,.35), rgba(169,124,255,.35), transparent);
+      margin: 10px 0;
+      border-radius:999px;
+    }
+    .btnrow{
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+    }
+    button{
+      appearance:none;
+      border:none;
+      color:var(--text);
+      background: linear-gradient(180deg, rgba(169,124,255,.22), rgba(77,230,255,.10));
+      border:1px solid rgba(169,124,255,.35);
+      border-radius: 14px;
+      padding: 12px 12px;
+      font-weight:800;
+      letter-spacing:.2px;
+      width:100%;
+      box-shadow: var(--shadow);
+      cursor:pointer;
+    }
+    button.secondary{
+      background: rgba(13,16,48,.65);
+      border:1px solid var(--line);
+      color:var(--muted);
+    }
+    button:active{transform: translateY(1px)}
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    label{
+      display:block;
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:.25px;
+      color:var(--muted);
+      margin-bottom:6px;
+      text-transform:uppercase;
+    }
+    input, select{
+      width:100%;
+      padding: 12px 11px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(7,8,18,.6);
+      color: var(--text);
+      outline:none;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.2);
+    }
+    input::placeholder{color: rgba(166,172,230,.55)}
+    .pillset{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:8px;
+    }
+    .pill{
+      padding:10px 10px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      background: rgba(13,16,48,.6);
+      color: var(--muted);
+      font-weight:800;
+      font-size:12px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .pill.active{
+      border-color: rgba(77,230,255,.55);
+      background: linear-gradient(180deg, rgba(77,230,255,.18), rgba(169,124,255,.12));
+      color: var(--text);
+    }
+    ul{
+      margin: 6px 0 0 18px;
+      padding:0;
+    }
+    li{
+      margin: 7px 0;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .muted{color:var(--muted)}
+    .tag{
+      font-size:12px;
+      padding:6px 8px;
+      border-radius: 999px;
+      border:1px solid var(--line);
+      color: var(--muted);
+      background: rgba(10,12,34,.8);
+      white-space:nowrap;
+    }
+    .stack{display:flex; flex-direction:column; gap:10px}
+    .mini{
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(7,8,18,.45);
+      padding: 12px;
+    }
+    .mini .name{
+      font-weight:900;
+      letter-spacing:.25px;
+      text-transform:uppercase;
+      font-size: 13px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      margin-bottom:8px;
+    }
+    .mini .name .prio{
+      font-weight:900;
+      color: var(--accent2);
+    }
+    .kv{
+      display:grid;
+      grid-template-columns: 110px 1fr;
+      gap:8px 10px;
+      font-size:13px;
+      line-height:1.25;
+    }
+    .k{color:var(--muted); font-weight:800; text-transform:uppercase; font-size:12px}
+    .v{color:var(--text); font-weight:700}
+    .taprow{display:flex; gap:10px; margin-top:10px}
+    .taprow button{padding:12px 10px; font-size:12px}
+    .logout{
+      margin-top:10px;
+      border:1px dashed rgba(169,124,255,.45);
+      background: rgba(13,16,48,.55);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .logout .hdr{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:8px;
+    }
+    .logout .hdr b{
+      text-transform:uppercase;
+      letter-spacing:.25px;
+      font-size:12px;
+    }
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+    a.link{
+      color: var(--accent2);
+      text-decoration:none;
+      font-weight:800;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="title">Kiriko // Synthwave Control</div>
+        <div class="sub">Cooldown. Prediction. Tempo.</div>
+      </div>
+      <div class="chip mono" id="statusChip">Diamond+ // Controller</div>
+    </div>
+
+    <!-- Landing -->
+    <section class="screen active" id="s0">
+      <div class="card">
+        <div class="h1">Landing</div>
+        <div class="divider"></div>
+        <div class="btnrow">
+          <button id="goSetup">Start Match Setup</button>
+          <button class="secondary" id="goQuick">Quick Focus Mode</button>
+        </div>
+        <div class="divider"></div>
+        <div class="muted" style="font-size:12px; line-height:1.35">
+          One screen per concept. Bullet points only. Decisions pre written.
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 1: Match Setup -->
+    <section class="screen" id="s1">
+      <div class="card">
+        <div class="h1">Match Setup</div>
+
+        <div class="grid2">
+          <div>
+            <label>Map</label>
+            <input id="map" placeholder="Busan, King&#39;s Row, etc" />
+          </div>
+          <div>
+            <label>Game Mode</label>
+            <select id="mode">
+              <option value="">Select</option>
+              <option>Control</option>
+              <option>Push</option>
+              <option>Hybrid</option>
+              <option>Escort</option>
+              <option>Flashpoint</option>
+            </select>
+          </div>
+
+          <div>
+            <label>My Tank</label>
+            <select id="myTank">
+              <option value="">Select</option>
+              <option>D.Va</option><option>Doomfist</option><option>Junker Queen</option><option>Mauga</option>
+              <option>Orisa</option><option>Ramattra</option><option>Reinhardt</option><option>Roadhog</option>
+              <option>Sigma</option><option>Winston</option><option>Wrecking Ball</option><option>Zarya</option>
+            </select>
+          </div>
+          <div>
+            <label>Enemy Tank (optional)</label>
+            <select id="enemyTank">
+              <option value="">Unknown</option>
+              <option>D.Va</option><option>Doomfist</option><option>Junker Queen</option><option>Mauga</option>
+              <option>Orisa</option><option>Ramattra</option><option>Reinhardt</option><option>Roadhog</option>
+              <option>Sigma</option><option>Winston</option><option>Wrecking Ball</option><option>Zarya</option>
+            </select>
+          </div>
+
+          <div style="grid-column:1 / -1">
+            <label>Key Enemy Threat (optional)</label>
+            <input id="threat" placeholder="Sojourn, Genji, Tracer, Ana, etc" />
+          </div>
+
+          <div style="grid-column:1 / -1">
+            <label>One hero causing problems or one hero you want to counter</label>
+            <input id="problem" placeholder="Name one hero" />
+          </div>
+        </div>
+
+        <div class="h2">Session Goal <small>pick one</small></div>
+        <div class="pillset" id="goalSet">
+          <div class="pill" data-goal="Ranked climb">Ranked climb</div>
+          <div class="pill" data-goal="Consistency">Consistency</div>
+          <div class="pill" data-goal="Aggressive carry">Aggressive carry</div>
+          <div class="pill" data-goal="Limit testing">Limit testing</div>
+        </div>
+
+        <div class="btnrow">
+          <button id="genHud">Generate Kiriko HUD</button>
+          <button class="secondary" id="back0a">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: Win Condition -->
+    <section class="screen" id="s2">
+      <div class="card">
+        <div class="h1">Win Condition</div>
+
+        <div class="h2">Your Win Condition</div>
+        <ul id="winList"></ul>
+
+        <div class="h2">Green Light Duels</div>
+        <ul id="greenList"></ul>
+
+        <div class="h2">Do Not Overfocus</div>
+        <ul id="nofocusList"></ul>
+
+        <div class="btnrow">
+          <button id="toS3">Next</button>
+          <button class="secondary" id="back1">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 3: Cooldown Priority -->
+    <section class="screen" id="s3">
+      <div class="card">
+        <div class="h1">Cooldown Priority</div>
+
+        <div class="h2">Cooldown Order (This Match)</div>
+        <div class="stack" id="cdCards"></div>
+
+        <div class="btnrow">
+          <button id="toS4">Next</button>
+          <button class="secondary" id="back2">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 4: Prediction Layer -->
+    <section class="screen" id="s4">
+      <div class="card">
+        <div class="h1">Prediction Layer</div>
+
+        <div class="h2">Track First</div>
+        <ul id="trackList"></ul>
+
+        <div class="h2">Expect This</div>
+        <ul id="expectList"></ul>
+
+        <div class="h2">Preemptive Action</div>
+        <ul id="preList"></ul>
+
+        <div class="btnrow">
+          <button id="toS5">Next</button>
+          <button class="secondary" id="back3">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 5: Tempo Rules -->
+    <section class="screen" id="s5">
+      <div class="card">
+        <div class="h1">Tempo Rules</div>
+
+        <div class="h2">Non Negotiables</div>
+        <ul id="tempoList"></ul>
+
+        <div class="btnrow">
+          <button id="toS6">Next</button>
+          <button class="secondary" id="back4">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 6: Kitsune Rush Control -->
+    <section class="screen" id="s6">
+      <div class="card">
+        <div class="h1">Kitsune Rush Control</div>
+
+        <div class="h2">Best Timing</div>
+        <ul id="rushTiming"></ul>
+
+        <div class="h2">Best Lane</div>
+        <ul id="rushLane"></ul>
+
+        <div class="h2">Avoid</div>
+        <ul id="rushAvoid"></ul>
+
+        <div class="h2">Practice</div>
+        <ul id="rushPractice"></ul>
+
+        <div class="btnrow">
+          <button id="toS7">Next</button>
+          <button class="secondary" id="back5">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 7: Quick Focus Mode -->
+    <section class="screen" id="s7">
+      <div class="card">
+        <div class="h1">Quick Focus Mode</div>
+
+        <div class="h2">Priority</div>
+        <ul id="qPriority"></ul>
+
+        <div class="h2">Cooldown to Respect</div>
+        <ul id="qCd"></ul>
+
+        <div class="h2">Position</div>
+        <ul id="qPos"></ul>
+
+        <div class="h2">Console Anchor</div>
+        <ul id="qAnchor"></ul>
+
+        <div class="btnrow">
+          <button id="toS8">Next</button>
+          <button class="secondary" id="back0b">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 8: Post Fight Micro Review -->
+    <section class="screen" id="s8">
+      <div class="card">
+        <div class="h1">Post Fight Micro Review</div>
+
+        <div class="h2">Tap To Log</div>
+        <div class="taprow">
+          <button id="logOOP">Died out of position</button>
+          <button id="logSuzu">Missed Suzu timing</button>
+          <button id="logDuel">Lost the duel</button>
+        </div>
+
+        <div class="logout" id="reviewBox" style="display:none">
+          <div class="hdr">
+            <b class="mono" id="reviewTitle">Log</b>
+            <span class="tag mono" id="reviewStamp">Saved</span>
+          </div>
+          <ul id="reviewBullets"></ul>
+        </div>
+
+        <div class="h2">Session Log <small>local only</small></div>
+        <div class="mini">
+          <div class="kv">
+            <div class="k">Entries</div><div class="v mono" id="logCount">0</div>
+            <div class="k">Last</div><div class="v mono" id="logLast">None</div>
+          </div>
+          <div class="btnrow" style="margin-top:10px">
+            <button class="secondary" id="clearLog">Clear Log</button>
+            <button id="restart">Restart</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---------- State ----------
+    const state = {
+      map: "",
+      mode: "",
+      myTank: "",
+      enemyTank: "",
+      threat: "",
+      problem: "",
+      goal: ""
+    };
+
+    const LS_KEY = "kiriko_synthwave_log_v1";
+
+    // ---------- Navigation ----------
+    const screens = [...document.querySelectorAll(".screen")];
+    const show = (id) => {
+      screens.forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+
+    // ---------- Goal pills ----------
+    const goalSet = document.getElementById("goalSet");
+    goalSet.addEventListener("click", (e) => {
+      const pill = e.target.closest(".pill");
+      if(!pill) return;
+      [...goalSet.querySelectorAll(".pill")].forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      state.goal = pill.dataset.goal;
+    });
+
+    // ---------- Helpers ----------
+    const tankStyle = (tank) => {
+      const dive = ["Winston","Doomfist","Wrecking Ball","D.Va"];
+      const brawl = ["Reinhardt","Junker Queen","Ramattra","Zarya","Mauga"];
+      const poke = ["Sigma","Orisa","Roadhog"];
+      if (dive.includes(tank)) return "dive";
+      if (brawl.includes(tank)) return "brawl";
+      if (poke.includes(tank)) return "poke";
+      return "unknown";
+    };
+
+    const cleanHero = (s) => (s || "").trim();
+
+    const likelyWeakLink = (enemyTank) => {
+      const style = tankStyle(enemyTank);
+      if (style === "dive") return "their diver on exit";
+      if (style === "brawl") return "their backline when brawl commits";
+      if (style === "poke") return "their off angle DPS";
+      return "the first overextender";
+    };
+
+    const ultPairsByStyle = (enemyTank) => {
+      const style = tankStyle(enemyTank);
+      if(style === "dive") return ["Blade / Pulse / EMP", "Primal / Overclock / Rush"];
+      if(style === "brawl") return ["Shatter / Rampage / Annihilation", "Overclock / Window / Beat"];
+      if(style === "poke") return ["Flux / Whole Hog / Terra Surge", "Overclock / Tac Visor / Window"];
+      return ["Overclock / Blade", "Shatter / Flux"];
+    };
+
+    const commonAbilityByTank = (enemyTank) => {
+      const map = {
+        "D.Va":"Boosters engage",
+        "Doomfist":"Punch + Slam chain",
+        "Winston":"Jump pack entry",
+        "Wrecking Ball":"Piledriver engage",
+        "Reinhardt":"Pin or Shatter setup",
+        "Junker Queen":"Commanding Shout timing",
+        "Ramattra":"Nemesis push window",
+        "Zarya":"Bubble tempo",
+        "Mauga":"Overrun commit",
+        "Sigma":"Rock to confirm",
+        "Orisa":"Javelin + Spin cycle",
+        "Roadhog":"Hook threat"
+      };
+      return map[enemyTank] || "one fight turning cooldown";
+    };
+
+    const suzuTradeByThreatOrTank = (threat, enemyTank) => {
+      const t = threat.toLowerCase();
+      if (t.includes("ana")) return "Suzu buys Anti and Sleep followup.";
+      if (t.includes("genji")) return "Suzu buys Blade confirm window.";
+      if (t.includes("tracer")) return "Suzu buys Pulse stick / burst confirm.";
+      if (t.includes("sojourn")) return "Suzu buys Rail one shot window.";
+      if (t.includes("reaper")) return "Suzu buys Blossom commit.";
+      if (t.includes("mei")) return "Suzu buys Freeze + Blizzard catch.";
+      // fallback by tank
+      const style = tankStyle(enemyTank);
+      if (style === "dive") return "Suzu buys burst on your backline entry.";
+      if (style === "brawl") return "Suzu buys the first hard commit in choke.";
+      if (style === "poke") return "Suzu buys the pick attempt on your anchor.";
+      return "Suzu buys the first fight winning cooldown.";
+    };
+
+    const swiftStepTrade = (enemyTank) => {
+      const style = tankStyle(enemyTank);
+      if (style === "dive") return "TP buys you a second life after the first jump.";
+      if (style === "brawl") return "TP keeps you safe while matching brawl tempo.";
+      if (style === "poke") return "TP saves you from off angle pressure.";
+      return "TP keeps you alive through first danger.";
+    };
+
+    const pressureRule = (goal) => {
+      if (goal === "Aggressive carry") return "Pressure unless someone is 1-shot.";
+      if (goal === "Limit testing") return "Force duels after Suzu is held.";
+      if (goal === "Consistency") return "Heal to stabilize, then kunai.";
+      return "Heal to tempo, then kunai to finish.";
+    };
+
+    const consoleAnchor = () => {
+      const anchors = [
+        "Pre aim head height.",
+        "Left stick aim, minimal right stick.",
+        "Micro strafe, do not flick spam.",
+        "Crosshair stays at corner exit level."
+      ];
+      return anchors[Math.floor(Math.random() * anchors.length)];
+    };
+
+    const setBullets = (ulEl, bullets) => {
+      ulEl.innerHTML = "";
+      bullets.slice(0,5).forEach(b => {
+        const li = document.createElement("li");
+        li.textContent = b;
+        ulEl.appendChild(li);
+      });
+    };
+
+    // ---------- Generation ----------
+    function generateHUD(){
+      state.map = document.getElementById("map").value.trim();
+      state.mode = document.getElementById("mode").value.trim();
+      state.myTank = document.getElementById("myTank").value.trim();
+      state.enemyTank = document.getElementById("enemyTank").value.trim();
+      state.threat = cleanHero(document.getElementById("threat").value);
+      state.problem = cleanHero(document.getElementById("problem").value);
+
+      // Screen 2: Win Condition
+      const winPrimary = `Primary: Hold tempo around ${state.myTank || "your tank"} and deny first pick.`;
+      const winSecondary = `Secondary: Convert Kitsune into clean lane pressure, not chaos.`;
+      setBullets(document.getElementById("winList"), [winPrimary, winSecondary]);
+
+      const green = (() => {
+        if (state.threat){
+          return `Green Light: Punish ${state.threat} when they commit without escape.`;
+        }
+        const weak = likelyWeakLink(state.enemyTank);
+        return `Green Light: Punish ${weak} when they step past cover.`;
+      })();
+      const overfocus = "One thing only: protect the first fight turning moment.";
+      setBullets(document.getElementById("greenList"), [green]);
+      setBullets(document.getElementById("nofocusList"), [overfocus]);
+
+      // Screen 3: Cooldown Priority Cards
+      const cdCards = document.getElementById("cdCards");
+      cdCards.innerHTML = "";
+
+      const enemyTank = state.enemyTank;
+      const threat = state.threat;
+
+      const cards = [
+        {
+          prio: 1,
+          name: "Protection Suzu",
+          hold: "Hold when: no one is hard committed yet.",
+          force: "Force when: your tank or you would die in 1 second.",
+          trade: suzuTradeByThreatOrTank(threat, enemyTank),
+          mistake: "Diamond mistake: Suzu used for light poke damage.",
+          habit: "Master habit: Suzu saves a kill confirm, not feelings."
+        },
+        {
+          prio: 2,
+          name: "Swift Step",
+          hold: "Hold when: you are safe and can line of sight heal.",
+          force: "Force when: you are marked and cover is gone.",
+          trade: swiftStepTrade(enemyTank),
+          mistake: "Diamond mistake: TP into the same danger.",
+          habit: "Master habit: TP to safety first, then re angle."
+        },
+        {
+          prio: 3,
+          name: "Kunai Pressure",
+          hold: "Hold when: team is unstable or you are mid rotation.",
+          force: "Force when: a duel is green lit or target is isolated.",
+          trade: "Kunai buys tempo by forcing respect at choke angles.",
+          mistake: "Diamond mistake: random spam with no angle.",
+          habit: "Master habit: one clean angle, two taps, then reset."
+        },
+        {
+          prio: 4,
+          name: "Healing Ofuda",
+          hold: "Hold when: everyone is full and you have angle control.",
+          force: "Force when: tank is crossing open space or ally is critical.",
+          trade: "Ofuda buys time for your next Suzu or TP window.",
+          mistake: "Diamond mistake: over healing while a kill is free.",
+          habit: "Master habit: heal to stabilize, then pressure to end."
+        }
+      ];
+
+      cards.forEach(c => {
+        const el = document.createElement("div");
+        el.className = "mini";
+        el.innerHTML = `
+          <div class="name">
+            <span><span class="prio mono">#${c.prio}</span> ${c.name}</span>
+            <span class="tag mono">${(state.enemyTank || "Enemy Tank: ?")}</span>
+          </div>
+          <div class="kv">
+            <div class="k">Hold</div><div class="v">${c.hold.replace("Hold when: ","")}</div>
+            <div class="k">Force</div><div class="v">${c.force.replace("Force when: ","")}</div>
+            <div class="k">Trade</div><div class="v">${c.trade}</div>
+            <div class="k">Mistake</div><div class="v">${c.mistake}</div>
+            <div class="k">Habit</div><div class="v">${c.habit}</div>
+          </div>
+        `;
+        cdCards.appendChild(el);
+      });
+
+      // Screen 4: Prediction Layer
+      const [pairA, pairB] = ultPairsByStyle(enemyTank);
+      const ability = commonAbilityByTank(enemyTank);
+      setBullets(document.getElementById("trackList"), [
+        `Track: ${pairA}.`,
+        `Track: ${pairB}.`,
+        `Track: ${ability}.`
+      ]);
+
+      const expect = (() => {
+        const style = tankStyle(enemyTank);
+        if(style === "dive") return "Expect: fast backline touch, then exit burst.";
+        if(style === "brawl") return "Expect: stacked push through choke on cooldown cycle.";
+        if(style === "poke") return "Expect: slow angle pressure, then one pick attempt.";
+        return "Expect: one hard commit after poke lands.";
+      })();
+      setBullets(document.getElementById("expectList"), [expect]);
+
+      const pre = (() => {
+        const style = tankStyle(enemyTank);
+        if(style === "dive") return "Preemptive: hold Suzu, play one TP anchor behind cover.";
+        if(style === "brawl") return "Preemptive: pre angle off your tank, hold Suzu for commit.";
+        if(style === "poke") return "Preemptive: pre rotate to deny sightlines, tap kunai from safe lane.";
+        return "Preemptive: play cover, save Suzu for the first burst.";
+      })();
+      setBullets(document.getElementById("preList"), [pre]);
+
+      // Screen 5: Tempo Rules
+      setBullets(document.getElementById("tempoList"), [
+        "Positioning: one corner back from your tank, always with an exit.",
+        "Cooldown: Suzu held for the fight turning moment, not poke.",
+        `Pressure vs healing: ${pressureRule(state.goal)}`
+      ]);
+
+      // Screen 6: Kitsune Rush Control
+      const timing = (() => {
+        const style = tankStyle(state.myTank);
+        if(style === "dive") return "Best timing: start fight to accelerate entry and reset.";
+        if(style === "brawl") return "Best timing: mid fight after enemy commits into lane.";
+        if(style === "poke") return "Best timing: start fight to win the first angle trade.";
+        return "Best timing: start fight if clean lane, mid fight if messy.";
+      })();
+      setBullets(document.getElementById("rushTiming"), [timing]);
+
+      const lane = (() => {
+        if(!state.mode) return "Best lane: objective lane, straight and readable.";
+        if(state.mode === "Control") return "Best lane: objective lane, straight through point edge.";
+        if(state.mode === "Push") return "Best lane: straight main lane to force cart tempo.";
+        if(state.mode === "Hybrid" || state.mode === "Escort") return "Best lane: corner lane that keeps sightline short.";
+        return "Best lane: straight lane or corner lane, not diagonal chaos.";
+      })();
+      setBullets(document.getElementById("rushLane"), [
+        "Lane: straight if you can see the whole path.",
+        "Lane: corner if you need cover on entry.",
+        "Lane: objective lane when fight is already on point."
+      ]);
+
+      setBullets(document.getElementById("rushAvoid"), [
+        "Avoid: rushing from spawn or after your tank is already dead."
+      ]);
+
+      setBullets(document.getElementById("rushPractice"), [
+        "Practice: rush, then instantly take an off angle for kunai followup."
+      ]);
+
+      // Screen 7: Quick Focus Mode
+      const prio = (() => {
+        if(state.threat) return `Priority: deny ${state.threat} value first.`;
+        if(state.problem) return `Priority: solve ${state.problem} first.`;
+        return "Priority: protect your tank through first commit.";
+      })();
+      setBullets(document.getElementById("qPriority"), [prio]);
+
+      const respect = (() => {
+        if(state.threat) return `Respect: ${state.threat} burst window.`;
+        const style = tankStyle(enemyTank);
+        if(style === "dive") return "Respect: dive burst on entry.";
+        if(style === "brawl") return "Respect: brawl commit cooldowns.";
+        if(style === "poke") return "Respect: pick attempt on your anchor.";
+        return "Respect: first fight turning cooldown.";
+      })();
+      setBullets(document.getElementById("qCd"), [respect]);
+
+      const pos = (() => {
+        const style = tankStyle(state.myTank);
+        if(style === "dive") return "Position: behind cover, one TP anchor ready.";
+        if(style === "brawl") return "Position: stacked near tank, corner discipline.";
+        if(style === "poke") return "Position: safe lane, deny long sightlines.";
+        return "Position: one corner back, always with exit.";
+      })();
+      setBullets(document.getElementById("qPos"), [pos]);
+
+      setBullets(document.getElementById("qAnchor"), [consoleAnchor()]);
+
+      // Update status chip
+      const chip = document.getElementById("statusChip");
+      const parts = [
+        state.map ? state.map : "Map: ?",
+        state.mode ? state.mode : "Mode: ?",
+      ];
+      chip.textContent = parts.join(" // ");
+
+      // Finally go to Screen 2
+      show("s2");
+    }
+
+    // ---------- Post Fight tap-to-log ----------
+    const loadLog = () => {
+      try {
+        return JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    };
+    const saveLog = (arr) => localStorage.setItem(LS_KEY, JSON.stringify(arr));
+
+    function updateLogStats(){
+      const log = loadLog();
+      document.getElementById("logCount").textContent = String(log.length);
+      const last = log[log.length - 1];
+      document.getElementById("logLast").textContent = last ? `${last.type} @ ${last.time}` : "None";
+    }
+
+    function tapLog(type){
+      const now = new Date();
+      const time = now.toLocaleString(undefined, { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+      const log = loadLog();
+      log.push({ type, time, map: state.map || null, mode: state.mode || null, threat: state.threat || null });
+      saveLog(log);
+      updateLogStats();
+
+      const box = document.getElementById("reviewBox");
+      const title = document.getElementById("reviewTitle");
+      const stamp = document.getElementById("reviewStamp");
+      const bullets = document.getElementById("reviewBullets");
+
+      title.textContent = type;
+      stamp.textContent = time;
+      box.style.display = "block";
+
+      const corrections = {
+        "Died out of position": [
+          "Immediate correction: play one corner back until cooldowns stabilize.",
+          "Next fight focus: rotate with cover before you kunai."
+        ],
+        "Missed Suzu timing": [
+          "Immediate correction: hold Suzu until the kill confirm moment.",
+          "Next fight focus: track one threat trigger, then trade."
+        ],
+        "Lost the duel": [
+          "Immediate correction: stop chasing, re angle and re engage with cover.",
+          "Next fight focus: take the duel only when Green Light is true."
+        ]
+      };
+
+      setBullets(bullets, corrections[type] || [
+        "Immediate correction: simplify your decision.",
+        "Next fight focus: one clean execution point."
+      ]);
+    }
+
+    // ---------- Wire buttons ----------
+    document.getElementById("goSetup").onclick = () => show("s1");
+    document.getElementById("goQuick").onclick = () => {
+      // Quick mode works even without setup, generates generic focus
+      if(!state.goal) state.goal = "Consistency";
+      setBullets(document.getElementById("qPriority"), ["Priority: protect your tank through first commit."]);
+      setBullets(document.getElementById("qCd"), ["Respect: first fight turning cooldown."]);
+      setBullets(document.getElementById("qPos"), ["Position: one corner back, always with exit."]);
+      setBullets(document.getElementById("qAnchor"), [consoleAnchor()]);
+      show("s7");
+    };
+
+    document.getElementById("back0a").onclick = () => show("s0");
+    document.getElementById("back0b").onclick = () => show("s0");
+
+    document.getElementById("genHud").onclick = generateHUD;
+
+    document.getElementById("toS3").onclick = () => show("s3");
+    document.getElementById("toS4").onclick = () => show("s4");
+    document.getElementById("toS5").onclick = () => show("s5");
+    document.getElementById("toS6").onclick = () => show("s6");
+    document.getElementById("toS7").onclick = () => show("s7");
+    document.getElementById("toS8").onclick = () => { updateLogStats(); show("s8"); };
+
+    document.getElementById("back1").onclick = () => show("s1");
+    document.getElementById("back2").onclick = () => show("s2");
+    document.getElementById("back3").onclick = () => show("s3");
+    document.getElementById("back4").onclick = () => show("s4");
+    document.getElementById("back5").onclick = () => show("s5");
+
+    document.getElementById("logOOP").onclick = () => tapLog("Died out of position");
+    document.getElementById("logSuzu").onclick = () => tapLog("Missed Suzu timing");
+    document.getElementById("logDuel").onclick = () => tapLog("Lost the duel");
+
+    document.getElementById("clearLog").onclick = () => {
+      localStorage.removeItem(LS_KEY);
+      document.getElementById("reviewBox").style.display = "none";
+      updateLogStats();
+    };
+
+    document.getElementById("restart").onclick = () => {
+      // reset inputs and state
+      ["map","threat","problem"].forEach(id => document.getElementById(id).value = "");
+      ["mode","myTank","enemyTank"].forEach(id => document.getElementById(id).value = "");
+      state.map=""; state.mode=""; state.myTank=""; state.enemyTank=""; state.threat=""; state.problem=""; state.goal="";
+      [...document.querySelectorAll("#goalSet .pill")].forEach(p => p.classList.remove("active"));
+      document.getElementById("statusChip").textContent = "Diamond+ // Controller";
+      document.getElementById("reviewBox").style.display = "none";
+      show("s0");
+    };
+
+    // init log stats
+    updateLogStats();
+  </script>
+</body>
+</html>
